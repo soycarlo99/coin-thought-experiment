@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
+
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const CoinStatus = {
@@ -10,285 +11,226 @@ const CoinStatus = {
   OUT: "out",
 };
 
+const LABELS = { [CoinStatus.HEADS]: "H", [CoinStatus.TAILS]: "T" };
+const plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
+const newCoins = (count) =>
+  Array.from({ length: count }, (_, id) => ({ id, status: CoinStatus.ACTIVE }));
+
 function App() {
   const [initialCoinCount, setInitialCoinCount] = useState(500);
-  const [coins, setCoins] = useState([]);
+  const [coins, setCoins] = useState(() => newCoins(500));
   const [roundNumber, setRoundNumber] = useState(0);
-  const [activeCoinCount, setActiveCoinCount] = useState(0);
+  const [activeCoinCount, setActiveCoinCount] = useState(500);
   const [isSimulating, setIsSimulating] = useState(false);
-  const [message, setMessage] = useState(
-    "Set the number of coins and start the sequence.",
-  );
+  const [message, setMessage] = useState("Every coin is still in.");
   const [roundHistory, setRoundHistory] = useState([]);
+  const [record, setRecord] = useState(null);
 
-  const simulationRef = useRef(null);
+  // Identifies the current run, so a run that was reset stops by itself.
+  const runRef = useRef(null);
+  useEffect(() => () => void (runRef.current = null), []);
 
-  const initializeCoins = (count) => {
-    setMessage("Ready to start.");
-    setRoundNumber(0);
+  const layOut = (count) => {
+    setCoins(newCoins(count));
     setActiveCoinCount(count);
-    return Array.from({ length: count }, (_, i) => ({
-      id: i,
-      status: CoinStatus.ACTIVE,
-    }));
+    setRoundNumber(0);
+    setRoundHistory([]);
+    setRecord(null);
+    setMessage("Every coin is still in.");
   };
 
-  useEffect(() => {
-    if (!isSimulating) {
-      setCoins(initializeCoins(initialCoinCount));
-      setRoundHistory([]);
-    }
-  }, [initialCoinCount, isSimulating]);
-
   const handleNumberChange = (event) => {
-    if (isSimulating) return;
     const value = parseInt(event.target.value, 10);
-    setInitialCoinCount(isNaN(value) || value < 1 ? 1 : Math.min(value, 10000));
+    const count = isNaN(value) || value < 1 ? 1 : Math.min(value, 10000);
+    setInitialCoinCount(count);
+    layOut(count);
   };
 
   const runSimulation = useCallback(async () => {
-    if (isSimulating) return;
+    const run = {};
+    runRef.current = run;
+    const stopped = () => runRef.current !== run;
 
+    layOut(initialCoinCount);
     setIsSimulating(true);
-    setRoundHistory([]);
-    setMessage("Starting simulation...");
-    let currentCoins = initializeCoins(initialCoinCount);
-    setCoins(currentCoins);
-    let currentRound = 0;
-    simulationRef.current = true;
-
+    let current = newCoins(initialCoinCount);
+    let round = 0;
     await delay(500);
-    let finalMessage = "";
 
-    while (simulationRef.current) {
-      const coinsToFlip = currentCoins.filter(
-        (c) => c.status === CoinStatus.ACTIVE,
+    while (!stopped()) {
+      const flipped = current.filter((c) => c.status === CoinStatus.ACTIVE);
+      round++;
+      setRoundNumber(round);
+      setMessage(`Round ${round}: flipping ${plural(flipped.length, "coin")}.`);
+      setCoins(
+        current.map((c) =>
+          c.status === CoinStatus.ACTIVE
+            ? { ...c, status: CoinStatus.FLIPPING }
+            : c,
+        ),
       );
+      await delay(400);
+      if (stopped()) return;
 
-      if (coinsToFlip.length === 0) {
-        finalMessage = `Simulation Complete. No active coins after ${currentRound} rounds.`;
-        setMessage(finalMessage);
-        break;
-      }
-
-      currentRound++;
-      setRoundNumber(currentRound);
-      setActiveCoinCount(coinsToFlip.length);
-      setMessage(
-        `Round ${currentRound}: Flipping ${coinsToFlip.length} coin(s)...`,
-      );
-
-      let tempCoins = currentCoins.map((c) =>
-        coinsToFlip.find((ctf) => ctf.id === c.id)
-          ? { ...c, status: CoinStatus.FLIPPING }
-          : c,
-      );
-      setCoins([...tempCoins]);
-      await delay(200);
-      let headsCount = 0;
-      let tailsCount = 0;
-      currentCoins = currentCoins.map((coin) => {
-        if (coinsToFlip.find((ctf) => ctf.id === coin.id)) {
-          const result =
-            Math.random() < 0.5 ? CoinStatus.HEADS : CoinStatus.TAILS;
-          if (result === CoinStatus.HEADS) headsCount++;
-          else tailsCount++;
-          return { ...coin, status: result };
-        }
-        return coin;
+      let heads = 0;
+      current = current.map((c) => {
+        if (c.status !== CoinStatus.ACTIVE) return c;
+        const isHeads = Math.random() < 0.5;
+        if (isHeads) heads++;
+        return { ...c, status: isHeads ? CoinStatus.HEADS : CoinStatus.TAILS };
       });
-      setCoins([...currentCoins]);
-      setMessage(
-        `Round ${currentRound} Results: ${headsCount} Heads, ${tailsCount} Tails.`,
-      );
-
-      const roundSummary = `Round ${currentRound}: Started with ${coinsToFlip.length}, Flipped ${headsCount} Heads, ${tailsCount} Tails.`;
-      setRoundHistory((prevHistory) => [...prevHistory, roundSummary]);
-
+      const tails = flipped.length - heads;
+      setCoins(current);
+      setMessage(`Round ${round}: ${heads} heads, ${tails} tails.`);
+      setRoundHistory((rows) => [
+        ...rows,
+        { round, flipped: flipped.length, heads, tails },
+      ]);
       await delay(1200);
-      if (!simulationRef.current) {
-        finalMessage = "Simulation Reset.";
-        break;
-      }
+      if (stopped()) return;
 
-      let nextActiveCount = 0;
-      currentCoins = currentCoins.map((coin) => {
-        if (coin.status === CoinStatus.HEADS) {
-          nextActiveCount++;
-          return { ...coin, status: CoinStatus.ACTIVE };
-        } else if (coin.status === CoinStatus.TAILS) {
-          return { ...coin, status: CoinStatus.OUT };
-        }
-        return coin;
+      current = current.map((c) => {
+        if (c.status === CoinStatus.HEADS)
+          return { ...c, status: CoinStatus.ACTIVE };
+        if (c.status === CoinStatus.TAILS)
+          return { ...c, status: CoinStatus.OUT };
+        return c;
       });
+      setCoins(current);
+      setActiveCoinCount(heads);
 
-      setActiveCoinCount(nextActiveCount);
-      setCoins([...currentCoins]);
-
-      if (nextActiveCount === 0) {
-        finalMessage = `Simulation Complete. No coins landed Heads in Round ${currentRound}.`;
-        setMessage(finalMessage);
-        setRoundHistory((prevHistory) => [
-          ...prevHistory,
-          `End: ${finalMessage}`,
-        ]);
+      if (heads === 0) {
+        setRecord({ ids: flipped.map((c) => c.id), streak: round - 1 });
+        setMessage(`Finished. Nobody flipped heads in round ${round}.`);
         break;
-      } else {
-        setMessage(`Preparing for Round ${currentRound + 1}...`);
       }
-
+      setMessage(`${plural(heads, "coin")} still in.`);
       await delay(800);
-      if (!simulationRef.current) {
-        finalMessage = "Simulation Reset.";
-        break;
-      }
     }
-    if (simulationRef.current && finalMessage) {
-      setRoundHistory((prevHistory) => {
-        if (
-          !prevHistory.length ||
-          !prevHistory[prevHistory.length - 1]?.startsWith("End:")
-        ) {
-          return [...prevHistory, `End: ${finalMessage}`];
-        }
-        return prevHistory;
-      });
-    } else if (!simulationRef.current) {
-      setMessage(finalMessage || "Simulation Reset.");
-    }
+    if (!stopped()) setIsSimulating(false);
+  }, [initialCoinCount]);
 
-    simulationRef.current = false;
-    setIsSimulating(false);
-  }, [initialCoinCount, isSimulating]);
   const handleReset = () => {
-    simulationRef.current = false;
+    runRef.current = null;
     setIsSimulating(false);
-    setRoundHistory([]);
-    setMessage("Simulation Reset. Set count and start again.");
-    setCoins(initializeCoins(initialCoinCount));
+    layOut(initialCoinCount);
   };
 
-  const getCoinClassName = (status) => {
-    let className = "coin";
-    switch (status) {
-      case CoinStatus.ACTIVE:
-        className += " active";
-        break;
-      case CoinStatus.FLIPPING:
-        className += " flipping active";
-        break;
-      case CoinStatus.HEADS:
-        className += " heads";
-        break;
-      case CoinStatus.TAILS:
-        className += " tails";
-        break;
-      case CoinStatus.OUT:
-        className += " out";
-        break;
-    }
-    return className;
-  };
+  const size =
+    initialCoinCount > 1000 ? "small" : initialCoinCount > 200 ? "medium" : "large";
+  const last = new Set(record?.ids);
 
   return (
-    <div className="App">
-      {" "}
-      <h1>Sequential Coin Flip</h1>
-      <div class="title-coin"></div>
-      <p className="subtitle">
-        Simulates Neil deGrasse Tyson's thought experiment
-      </p>
-      <div className="video-embed">
-        <iframe
-          src="https://www.youtube.com/embed/djv46ZfiVA0"
-          title="Neil deGrasse Tyson - Coin Flip Thought Experiment"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        ></iframe>
-      </div>
-      <p className="performance-note">
-        Inspired by Neil deGrasse Tyson's thought experiment, this simulation
-        starts with 1,000 participants flipping a fair coin. Each round, those
-        who flip tails are eliminated, while those who flip heads continue. The
-        process repeats until only one person remains, having flipped heads
-        consecutively in every round. While the outcome may seem extraordinary,
-        it highlights the inevitability of such results given enough
-        participants and trials. This project demonstrates concepts of
-        probability and randomness in a simple yet fascinating way.
-      </p>
-      <div className="controls">
-        <label htmlFor="numberOfCoinsInput">Start with Coins:</label>
-        <input
-          type="number"
-          id="numberOfCoinsInput"
-          value={initialCoinCount}
-          onChange={handleNumberChange}
-          min="1"
-          max="10000"
-          disabled={isSimulating}
-        />
-        <button
-          className="button-start"
-          onClick={runSimulation}
-          disabled={isSimulating}
-        >
-          {isSimulating ? "Simulating..." : "Start Sequence"}
-        </button>
-        <button
-          className="button-reset"
-          onClick={handleReset}
-          disabled={!isSimulating && roundNumber === 0}
-        >
-          Reset
-        </button>
-      </div>
-      <div className="status-display">
-        <p>
-          <strong>Round:</strong> {roundNumber}
+    <main className="page">
+      <header className="intro">
+        <h1>Sequential Coin Flip</h1>
+        <div className="title-coin"></div>
+        <p className="subtitle">Neil deGrasse Tyson&rsquo;s thought experiment</p>
+        <div className="video-embed">
+          <iframe
+            src="https://www.youtube.com/embed/djv46ZfiVA0"
+            title="Neil deGrasse Tyson - Coin Flip Thought Experiment"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          ></iframe>
+        </div>
+        <p className="explanation">
+          Give everyone in a crowd a fair coin. Each round they all flip: tails
+          sits down, heads plays on. A crowd of 500 usually has someone who
+          reaches eight heads in a row, although any one person has only a 1 in
+          256 chance of doing it. You can&rsquo;t say who it will be. You can be
+          fairly sure there will be someone.
         </p>
-        <p>
-          <strong>Active Coins:</strong> {activeCoinCount}
+      </header>
+
+      <section className="desk" aria-label="Experiment">
+        <div className="controls">
+          <label htmlFor="numberOfCoinsInput">Number of coins</label>
+          <input
+            type="number"
+            id="numberOfCoinsInput"
+            value={initialCoinCount}
+            onChange={handleNumberChange}
+            min="1"
+            max="10000"
+            disabled={isSimulating}
+          />
+          <button
+            className="button-start"
+            onClick={runSimulation}
+            disabled={isSimulating}
+          >
+            {isSimulating ? "Flipping" : "Start flipping"}
+          </button>
+          <button
+            className="button-reset"
+            onClick={handleReset}
+            disabled={!isSimulating && roundNumber === 0}
+          >
+            Reset
+          </button>
+        </div>
+        <dl className="tally">
+          <div>
+            <dt>Round</dt>
+            <dd>{roundNumber}</dd>
+          </div>
+          <div>
+            <dt>Still in</dt>
+            <dd>{activeCoinCount.toLocaleString("en")}</dd>
+          </div>
+        </dl>
+        <p className="message" role="status">
+          {message}
         </p>
-        <p className="message">{message}</p>
-      </div>
-      <div className="coin-display-wrapper">
-        <h3>Coins</h3>
-        <div className="coin-container">
+      </section>
+
+      <section>
+        <h2>Coins</h2>
+        <div className={`tray ${size}`}>
           {coins.map((coin) => (
             <div
               key={coin.id}
-              className={getCoinClassName(coin.status)}
-              title={`Coin ${coin.id + 1} - ${coin.status}`}
+              className={`coin ${coin.status}${last.has(coin.id) ? " last" : ""}`}
+              title={`Coin ${coin.id + 1}`}
             >
-              <span className="coin-label">
-                {coin.status === CoinStatus.HEADS
-                  ? "H"
-                  : coin.status === CoinStatus.TAILS
-                    ? "T"
-                    : ""}
-              </span>
+              <span>{LABELS[coin.status]}</span>
             </div>
           ))}
-          {coins.length === 0 && <p>No coins to display.</p>}
         </div>
-        {initialCoinCount > 200 && (
-          <p className="performance-note">
-            Note: Visualizing many coins ({initialCoinCount}) might impact
-            performance.
+        {initialCoinCount > 2000 && (
+          <p className="hint">
+            Drawing {initialCoinCount.toLocaleString("en")} coins can be slow.
           </p>
         )}
-      </div>
+      </section>
+
       {roundHistory.length > 0 && (
-        <div className="history-display">
-          <h3>Round History</h3>
-          <ul>
-            {roundHistory.map((entry, index) => (
-              <li key={index}>{entry}</li>
-            ))}
-          </ul>
-        </div>
+        <section className="history">
+          <h2>Round history</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Round</th>
+                <th scope="col">Flipped</th>
+                <th scope="col">Heads</th>
+                <th scope="col">Tails</th>
+              </tr>
+            </thead>
+            <tbody>
+              {roundHistory.map((row) => (
+                <tr key={row.round}>
+                  <td>{row.round}</td>
+                  <td>{row.flipped.toLocaleString("en")}</td>
+                  <td>{row.heads.toLocaleString("en")}</td>
+                  <td>{row.tails.toLocaleString("en")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
-    </div>
+    </main>
   );
 }
 
