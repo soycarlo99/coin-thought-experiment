@@ -200,7 +200,7 @@ function App() {
       </p>
       <div className="video-embed">
         <iframe
-          src="https://www.youtube.com/embed/IcE7frj76kY"
+          src="https://www.youtube.com/embed/djv46ZfiVA0"
           title="Neil deGrasse Tyson - Coin Flip Thought Experiment"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen

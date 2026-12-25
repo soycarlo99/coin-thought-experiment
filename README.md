@@ -1,6 +1,6 @@
 # Sequential Coin Flip Simulation
 
-<a href="https://www.youtube.com/shorts/IcE7frj76kY"><img src="Neil-deGrasse-Tyson-2018.webp" alt="Neil deGrasse Tyson" width="200" /></a> [Watch the video](https://www.youtube.com/shorts/IcE7frj76kY)
+<a href="https://www.youtube.com/shorts/djv46ZfiVA0"><img src="Neil-deGrasse-Tyson-2018.webp" alt="Neil deGrasse Tyson" width="200" /></a> [Watch the video](https://www.youtube.com/shorts/djv46ZfiVA0)
 
 ![Screenshot of Sequential Coin Flip Simulation](ndt-coin.png)
 
@@ -42,4 +42,4 @@ This project simulates a thought experiment inspired by Neil deGrasse Tyson, dem
 
 ## Video Inspiration
 
-- [Watch the video](https://www.youtube.com/shorts/IcE7frj76kY)
+- [Watch the video](https://www.youtube.com/shorts/djv46ZfiVA0)
