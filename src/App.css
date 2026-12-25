@@ -383,3 +383,28 @@ th {
     margin-inline: auto;
   }
 }
+
+/* Motion: only when something in the experiment happens */
+
+@media (prefers-reduced-motion: no-preference) {
+  .coin.flipping span {
+    animation: flip 0.4s linear;
+  }
+
+  .stamp {
+    animation: stamp 0.2s ease-out;
+  }
+}
+
+@keyframes flip {
+  50% {
+    transform: scaleY(0.05);
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.3);
+  }
+}
