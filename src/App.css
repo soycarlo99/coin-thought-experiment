@@ -17,6 +17,7 @@ body {
   background: var(--paper);
   color: var(--text);
   font: 400 18px/28px "Zilla Slab", Georgia, serif;
+  font-variant-numeric: lining-nums;
 }
 
 h1,
@@ -224,7 +225,7 @@ input {
   width: 104px;
   padding: 0 12px;
   text-align: right;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 button {
@@ -268,7 +269,7 @@ dd {
   font-size: 32px;
   font-weight: 500;
   line-height: 40px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 th,
@@ -278,7 +279,7 @@ td {
   border-bottom: 1px solid var(--line);
   text-align: right;
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 th {
@@ -381,6 +382,17 @@ th {
 
   .stamp {
     margin-inline: auto;
+    max-width: calc(100% - 72px);
+  }
+
+  .stamp-number {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  th,
+  td {
+    padding: 0 8px;
   }
 }
 
