@@ -290,3 +290,96 @@ th {
     width: 100%;
   }
 }
+
+/* Collector's tray: a felt board with a well for every coin */
+
+.title-coin {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+.tray {
+  padding: 24px;
+  border: 8px solid #123a2b;
+  border-radius: 8px;
+  background: var(--accent);
+}
+
+.coin {
+  box-sizing: border-box;
+  height: var(--coin);
+  border-radius: 50%;
+  background: #123a2b;
+}
+
+.coin span {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 1px solid #8f6f33;
+  border-radius: 50%;
+  background: #c9a45c;
+  color: #4f3b14;
+  font-size: calc(var(--coin) * 0.55);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.coin.tails span {
+  border-color: #75827a;
+  background: #b4bcb8;
+  color: var(--text);
+}
+
+.coin.out span {
+  visibility: hidden;
+}
+
+.coin.out.last span {
+  visibility: visible;
+}
+
+.coin.last {
+  outline: 2px solid var(--sheet);
+  outline-offset: 2px;
+}
+
+.tray.small span {
+  font-size: 0;
+}
+
+.stamp {
+  width: fit-content;
+  margin: 24px 0 0 auto;
+  padding: 12px 20px;
+  border: 2px solid var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+  color: var(--accent);
+  text-align: center;
+  transform: rotate(-3deg);
+}
+
+.stamp-number {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 40px;
+}
+
+@media (max-width: 800px) {
+  .title-coin {
+    width: 160px;
+    height: 160px;
+  }
+
+  .tray {
+    padding: 16px;
+  }
+
+  .stamp {
+    margin-inline: auto;
+  }
+}

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Stamp from "./Stamp.jsx";
+import TitleCoin from "./TitleCoin.jsx";
 import "./App.css";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -124,7 +126,7 @@ function App() {
     <main className="page">
       <header className="intro">
         <h1>Sequential Coin Flip</h1>
-        <div className="title-coin"></div>
+        <TitleCoin />
         <p className="subtitle">Neil deGrasse Tyson&rsquo;s thought experiment</p>
         <div className="video-embed">
           <iframe
@@ -198,6 +200,7 @@ function App() {
             </div>
           ))}
         </div>
+        {record && <Stamp {...record} />}
         {initialCoinCount > 2000 && (
           <p className="hint">
             Drawing {initialCoinCount.toLocaleString("en")} coins can be slow.
