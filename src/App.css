@@ -1,33 +1,33 @@
 :root {
-  --bg-primary: #1a1d21;
-  --bg-secondary: #252a30;
-  --bg-tertiary: #30363d;
-  --bg-interactive: #444c56;
+  --bg-primary: #e9ede6;
+  --bg-secondary: #f3f5f0;
+  --bg-tertiary: #f3f5f0;
+  --bg-interactive: #c3cbc0;
 
-  --text-primary: #e6edf3;
-  --text-secondary: #b0b8c4;
-  --text-accent: #58a6ff;
-  --text-inverted: #ffffff;
+  --text-primary: #1b2520;
+  --text-secondary: #4c5a52;
+  --text-accent: #1d5a42;
+  --text-inverted: #f3f5f0;
 
-  --border-primary: #444c56;
-  --border-secondary: #30363d;
-  --border-interactive: #58a6ff;
+  --border-primary: #c3cbc0;
+  --border-secondary: #c3cbc0;
+  --border-interactive: #1d5a42;
 
-  --accent-color-start: #2da44e;
-  --accent-color-start-hover: #279145;
-  --accent-color-reset: #cf222e;
-  --accent-color-reset-hover: #b71c1c;
-  --accent-color-disabled: #555c65;
+  --accent-color-start: #1d5a42;
+  --accent-color-start-hover: #164734;
+  --accent-color-reset: #4c5a52;
+  --accent-color-reset-hover: #1b2520;
+  --accent-color-disabled: #75827a;
 
   --coin-size: 32px;
-  --coin-border-color: #505863;
-  --coin-active-bg: #6e7681;
-  --coin-heads-bg: linear-gradient(135deg, #f7b733, #f7b733);
-  --coin-tails-bg: linear-gradient(135deg, #bdc3c7, #2c3e50);
-  --coin-out-bg: #252a30;
+  --coin-border-color: #75827a;
+  --coin-active-bg: #c9a45c;
+  --coin-heads-bg: #c9a45c;
+  --coin-tails-bg: #b4bcb8;
+  --coin-out-bg: transparent;
   --coin-out-opacity: 0.3;
   --coin-label-color: #1a1d21;
-  --coin-flipping-shadow: 0 0 10px 2px var(--text-accent);
+  --coin-flipping-shadow: none;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
@@ -115,7 +115,7 @@ h3 {
 .controls input[type="number"]:focus {
   outline: none;
   border-color: var(--border-interactive);
-  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.3);
+  box-shadow: 0 0 0 3px #1d5a4240;
 }
 
 .controls button {
